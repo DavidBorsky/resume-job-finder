@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --page-background: #ffffff;
+  --page-ink: #0f172a;
+  --page-muted: #475569;
+  --line: #dbe4f0;
+  --panel: #ffffff;
+  --panel-soft: #f8fafc;
+  --brand: #0f766e;
+  --brand-soft: #ccfbf1;
+  --accent: #1d4ed8;
+  --accent-soft: #dbeafe;
+  --success: #166534;
+  --success-soft: #dcfce7;
+  --warning: #92400e;
+  --warning-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(13, 148, 136, 0.08), transparent 26%),
+    radial-gradient(circle at top right, rgba(29, 78, 216, 0.08), transparent 30%),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color: var(--page-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: rgba(20, 184, 166, 0.22);
+}
+
+a {
+  color: inherit;
+}
+
+.container-shell {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.panel {
+  @apply rounded-3xl border border-slate-200 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.06)];
+}
+
+.panel-soft {
+  @apply rounded-3xl border border-slate-200 bg-slate-50;
+}
+
+.section-title {
+  @apply text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl;
+}
+
+.eyebrow {
+  @apply inline-flex items-center rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-700;
+}
+
+.button-primary {
+  @apply inline-flex items-center justify-center rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800;
+  color: #ffffff !important;
+}
+
+.button-secondary {
+  @apply inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50;
+  color: #334155 !important;
+}
+
+.input-base {
+  @apply w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:ring-4 focus:ring-teal-100;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600;
+}
+
+.stat-card {
+  @apply rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.05)];
+}
+
+.subtle-card {
+  @apply rounded-2xl border border-slate-200 bg-slate-50 p-4;
+}

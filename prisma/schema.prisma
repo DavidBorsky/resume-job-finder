@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id                     String               @id @db.Uuid
+  email                  String               @unique
+  defaultLocation        String               @default("Philadelphia / South Jersey")
+  preferredJobCategories Json                 @default("[]")
+  remotePreferences      Json                 @default("[\"hybrid\",\"onsite\",\"remote\"]")
+  minimumPay             Decimal?
+  createdAt              DateTime             @default(now()) @map("created_at")
+  resumes                Resume[]
+  jobMatches             JobMatch[]
+  trackerEntries         ApplicationTracker[]
+  searchHistory          SearchHistory[]
+
+  @@map("profiles")
+}
+
+model Resume {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String?    @map("user_id") @db.Uuid
+  fileName      String     @map("file_name")
+  fileUrl       String?    @map("file_url")
+  extractedText String     @map("extracted_text")
+  parsedJson    Json       @default("{}") @map("parsed_json")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  user          Profile?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobMatches    JobMatch[]
+  searchHistory SearchHistory[]
+
+  @@map("resumes")
+}
+
+model Job {
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title            String
+  company          String
+  location         String
+  source           String
+  sourceUrl        String               @unique @map("source_url")
+  description      String
+  salaryMin        Decimal?             @map("salary_min")
+  salaryMax        Decimal?             @map("salary_max")
+  salaryText       String?              @map("salary_text")
+  salaryEstimated  String?              @map("salary_estimated")
+  jobType          String?              @map("job_type")
+  remoteType       String?              @map("remote_type")
+  datePosted       DateTime?            @map("date_posted") @db.Date
+  createdAt        DateTime             @default(now()) @map("created_at")
+  jobMatches       JobMatch[]
+  trackerEntries   ApplicationTracker[]
+
+  @@map("jobs")
+}
+
+model JobMatch {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String?   @map("user_id") @db.Uuid
+  resumeId          String?   @map("resume_id") @db.Uuid
+  jobId             String?   @map("job_id") @db.Uuid
+  matchScore        Int       @map("match_score")
+  matchReason       String    @map("match_reason")
+  matchedSkills     Json      @default("[]") @map("matched_skills")
+  missingSkills     Json      @default("[]") @map("missing_skills")
+  shouldApply       Boolean   @default(false) @map("should_apply")
+  suggestedKeywords Json      @default("[]") @map("suggested_keywords")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  user              Profile?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume            Resume?   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  job               Job?      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("job_matches")
+}
+
+model ApplicationTracker {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String?   @map("user_id") @db.Uuid
+  jobId       String?   @map("job_id") @db.Uuid
+  status      String    @default("Found")
+  notes       String?
+  dateApplied DateTime? @map("date_applied")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  user        Profile?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job         Job?      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("application_tracker")
+}
+
+model SearchHistory {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String?   @map("user_id") @db.Uuid
+  resumeId  String?   @map("resume_id") @db.Uuid
+  location  String
+  radius    Int       @default(25)
+  filters   Json      @default("{}")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      Profile?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume    Resume?   @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+
+  @@map("search_history")
+}
